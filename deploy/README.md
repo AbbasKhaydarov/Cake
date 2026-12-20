@@ -39,7 +39,7 @@ docker compose up -d
 Скрипт `deploy/backup.sh` создаёт сжатый SQL-дамп PostgreSQL и архив фотографий в папке `backups`:
 
 ```sh
-BACKUP_DIR=/opt/shaxzoda-backups sh deploy/backup.sh
+BACKUP_DIR=/opt/shaxzoda-backups bash deploy/backup.sh
 ```
 
 Добавьте эту команду в системный планировщик `cron` для ежедневного запуска. Копируйте резервные файлы с VPS на отдельное хранилище. Для восстановления сначала сохраните текущие данные, затем импортируйте SQL-дамп в контейнер PostgreSQL и распакуйте архив фотографий в том медиафайлов.
