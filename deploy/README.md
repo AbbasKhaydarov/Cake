@@ -1,4 +1,4 @@
-# Развёртывание Shaxzoda’s Cake на Linux VPS
+# Развёртывание Shakhzoda's_cake на Linux VPS
 
 ## Подготовка
 
