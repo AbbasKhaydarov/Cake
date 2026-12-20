@@ -1,0 +1,42 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}{{ product_name }} — Shaxzoda’s Cake{% endblock %}
+
+{% block content %}
+<article class="detail-layout">
+    <div class="detail-gallery" data-gallery>
+        {% with primary=product.images.all|first %}
+            {% if primary %}
+                <figure class="detail-photo"><img data-gallery-main src="{{ primary.image.url }}" alt="{{ primary.alt_text|default:product_name }}"></figure>
+                {% if product.images.all|length > 1 %}
+                    <div class="gallery-thumbnails" aria-label="{% if is_uzbek %}Tort suratlari{% else %}Фотографии торта{% endif %}">
+                        {% for photo in product.images.all %}
+                            <button class="gallery-thumbnail{% if forloop.first %} is-active{% endif %}" type="button" data-gallery-thumb data-src="{{ photo.image.url }}" data-alt="{{ photo.alt_text|default:product_name }}" aria-label="{% if is_uzbek %}Surat{% else %}Фотография{% endif %} {{ forloop.counter }}"{% if forloop.first %} aria-pressed="true"{% else %} aria-pressed="false"{% endif %}>
+                                <img src="{{ photo.image.url }}" alt="" loading="lazy">
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="product-card-image-placeholder detail-photo-placeholder">{% if is_uzbek %}Surat tez orada qo‘shiladi{% else %}Фотография скоро появится{% endif %}</div>
+            {% endif %}
+        {% endwith %}
+    </div>
+    <div class="detail-copy">
+        <a class="back-link" href="{% url 'catalog:product_list' language=language %}">← {% if is_uzbek %}Katalogga qaytish{% else %}Назад в каталог{% endif %}</a>
+        <h1>{{ product_name }}</h1>
+        {% if product.category %}<a class="detail-category" href="{% url 'catalog:category' language=language category_slug=product.category.slug %}">{% if is_uzbek %}{{ product.category.name_uz }}{% else %}{{ product.category.name_ru }}{% endif %}</a>{% endif %}
+        <section class="description-panel" aria-labelledby="description-title">
+            <h2 id="description-title">{% if is_uzbek %}Tavsif{% else %}Описание{% endif %}</h2>
+            <div class="detail-description">{{ product_description|linebreaks }}</div>
+        </section>
+        <p class="detail-price">{{ product.price|floatformat:0 }} <span>{% if is_uzbek %}so‘m{% else %}сум{% endif %}</span></p>
+        {% if telegram_url %}
+            <a class="button-primary order-button" href="{{ telegram_url }}" target="_blank" rel="noopener noreferrer">{% if is_uzbek %}Telegram orqali buyurtma berish{% else %}Заказать в Telegram{% endif %}<span aria-hidden="true">↗</span></a>
+        {% else %}
+            <p class="telegram-note">{% if is_uzbek %}Buyurtma uchun Telegram orqali bog‘laning:{% else %}Для заказа, пожалуйста, обратитесь в Telegram:{% endif %} <a href="https://t.me/{{ telegram_username }}" target="_blank" rel="noopener noreferrer">@{{ telegram_username }}</a></p>
+        {% endif %}
+        {% if telegram_url %}<p class="telegram-note">{% if is_uzbek %}Buyurtma uchun Telegram orqali bog‘laning:{% else %}Для заказа, пожалуйста, обратитесь в Telegram:{% endif %} <a href="https://t.me/{{ telegram_username }}" target="_blank" rel="noopener noreferrer">@{{ telegram_username }}</a>. {% if is_uzbek %}Tayyor xabarni o‘zingiz yuboring.{% else %}В Telegram откроется готовый текст — отправьте его администратору.{% endif %}</p>{% endif %}
+    </div>
+</article>
+{% endblock %}

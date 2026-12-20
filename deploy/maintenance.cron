@@ -1,0 +1,2 @@
+0 3 * * * cd /opt/shaxzoda-cake && BACKUP_DIR=/opt/shaxzoda-backups /usr/bin/env bash deploy/backup.sh >> /var/log/shaxzoda-backup.log 2>&1
+17 3,15 * * * cd /opt/shaxzoda-cake && docker compose run --rm certbot renew --quiet && docker compose exec -T nginx nginx -s reload

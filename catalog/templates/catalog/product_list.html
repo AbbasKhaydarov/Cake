@@ -1,0 +1,69 @@
+{% extends "catalog/base.html" %}
+{% load static %}
+
+{% block title %}{% if selected_category %}{% if is_uzbek %}{{ selected_category.name_uz }} — Shaxzoda’s Cake{% else %}{{ selected_category.name_ru }} — Shaxzoda’s Cake{% endif %}{% elif is_uzbek %}Buyurtma tortlari katalogi — Shaxzoda’s Cake{% else %}Торты на заказ — Shaxzoda’s Cake{% endif %}{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <p class="eyebrow">{% if is_uzbek %}MEHR BILAN TAYYORLANADI{% else %}С ЛЮБОВЬЮ К ДЕТАЛЯМ{% endif %}</p>
+        <h1 id="hero-title">{% if is_uzbek %}{{ site_content.hero_title_uz|default:'Yodda qoladigan ta’m' }}{% else %}{{ site_content.hero_title_ru|default:'Вкус, который запоминается' }}{% endif %}</h1>
+        <p class="hero-description">{% if is_uzbek %}{{ site_content.hero_text_uz|default:'Muhim kunlaringiz uchun qo‘lda tayyorlangan tortlar.' }}{% else %}{{ site_content.hero_text_ru|default:'Авторские торты ручной работы для тёплых встреч и важных дат.' }}{% endif %}</p>
+        <a class="button-primary" href="#catalog">{% if is_uzbek %}Katalogni ko‘rish{% else %}Смотреть каталог{% endif %}<span aria-hidden="true">↘</span></a>
+        <p class="hero-note"><span aria-hidden="true"></span>{% if is_uzbek %}Har bir tort buyurtma asosida tayyorlanadi{% else %}Каждый торт готовится под заказ{% endif %}</p>
+    </div>
+    <div class="hero-visual main-image">
+        <img src="{% static 'catalog/images/chocolate-hero.webp' %}" alt="{% if is_uzbek %}Mevali shokoladli tort{% else %}Шоколадный торт с ягодами{% endif %}" loading="eager" fetchpriority="high">
+    </div>
+</section>
+
+<section class="about-strip" id="about">
+    <p>{% if is_uzbek %}{{ site_content.about_uz|default:'Sizning xohishingizni eshitamiz va har bir tortni alohida tayyorlaymiz.' }}{% else %}{{ site_content.about_ru|default:'Выслушаем ваши пожелания и приготовим торт специально для вашего события.' }}{% endif %}</p>
+</section>
+
+<section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
+    <div class="section-heading">
+        <div><p class="section-kicker">{% if is_uzbek %}O‘ZINGIZGA YOQQANINI TANLANG{% else %}ВЫБЕРИТЕ СВОЙ ВКУС{% endif %}</p>
+            <h2 id="catalog-title">{% if is_uzbek %}Tortlar katalogi{% else %}Каталог тортов{% endif %}</h2>
+        </div>
+    </div>
+
+    <nav class="category-filters" aria-label="{% if is_uzbek %}Kategoriyalar{% else %}Категории{% endif %}">
+        {% if selected_category %}<a href="{% url 'catalog:product_list' language=language %}">{% if is_uzbek %}Barchasi{% else %}Все торты{% endif %}</a>
+        {% else %}<span class="filter-current" aria-current="page">{% if is_uzbek %}Barchasi{% else %}Все торты{% endif %}</span>{% endif %}
+        {% for category in categories %}
+            {% if selected_category.slug == category.slug %}<span class="filter-current" aria-current="page">{% if is_uzbek %}{{ category.name_uz }}{% else %}{{ category.name_ru }}{% endif %}</span>
+            {% else %}<a href="{% url 'catalog:category' language=language category_slug=category.slug %}">{% if is_uzbek %}{{ category.name_uz }}{% else %}{{ category.name_ru }}{% endif %}</a>{% endif %}
+        {% endfor %}
+    </nav>
+
+    <div class="product-grid">
+        {% for product in products %}
+            <article class="product-card">
+                <a class="product-card-media" href="{% url 'catalog:product_detail' language=language slug=product.slug %}" tabindex="-1" aria-hidden="true">
+                    {% with photo=product.images.all|first %}
+                        {% if photo %}<img class="product-card-image" src="{{ photo.image.url }}" alt="" loading="lazy">
+                        {% else %}<div class="product-card-image-placeholder">{% if is_uzbek %}Surat tayyorlanmoqda{% else %}Фотография скоро появится{% endif %}</div>{% endif %}
+                    {% endwith %}
+                </a>
+                {% if product.category %}<p class="product-category">{% if is_uzbek %}{{ product.category.name_uz }}{% else %}{{ product.category.name_ru }}{% endif %}</p>{% endif %}
+                <h3><a href="{% url 'catalog:product_detail' language=language slug=product.slug %}">{% if is_uzbek %}{{ product.name_uz }}{% else %}{{ product.name_ru }}{% endif %}</a></h3>
+                <p class="product-description">{% if is_uzbek %}{{ product.description_uz|truncatewords:22 }}{% else %}{{ product.description_ru|truncatewords:22 }}{% endif %}</p>
+                <div class="product-card-footer">
+                    <span class="product-price">{{ product.price|floatformat:0 }} {% if is_uzbek %}so‘m{% else %}сум{% endif %}</span>
+                    <a class="product-link" href="{% url 'catalog:product_detail' language=language slug=product.slug %}">{% if is_uzbek %}Batafsil{% else %}Подробнее{% endif %}<span aria-hidden="true">→</span></a>
+                </div>
+            </article>
+        {% empty %}<p class="empty-state">{% if is_uzbek %}Bu bo‘limda hozircha tortlar yo‘q.{% else %}В этой категории пока нет тортов.{% endif %}</p>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="{% if is_uzbek %}Sahifalar{% else %}Страницы каталога{% endif %}">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" aria-label="{% if is_uzbek %}Oldingi sahifa{% else %}Предыдущая страница{% endif %}">←</a>{% endif %}
+            <span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" aria-label="{% if is_uzbek %}Keyingi sahifa{% else %}Следующая страница{% endif %}">→</a>{% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}
