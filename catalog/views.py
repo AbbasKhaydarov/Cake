@@ -55,7 +55,7 @@ def product_list(request, language, category_slug=None):
         "selected_category": selected_category,
         "meta_description": (
             ((selected_category.description_uz if language == "uz" else selected_category.description_ru) if selected_category else "")
-            or ("Shakhzoda's_cake buyurtma asosida tayyorlanadigan tortlari." if language == "uz" else "Авторские торты Shakhzoda's_cake, приготовленные под заказ.")
+            or ("Shirinlahza Cake buyurtma asosida tayyorlanadigan tortlari." if language == "uz" else "Авторские торты Shirinlahza Cake, приготовленные под заказ.")
         )[:155],
         "canonical_url": request.build_absolute_uri(request.path),
         "alternate_ru": request.build_absolute_uri(reverse("catalog:category", kwargs={"language": "ru", "category_slug": category_slug})) if category_slug else request.build_absolute_uri(reverse("catalog:product_list", kwargs={"language": "ru"})),
