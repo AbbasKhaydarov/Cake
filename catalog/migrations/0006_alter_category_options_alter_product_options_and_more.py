@@ -73,7 +73,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='product',
             name='slug',
-            field=models.SlugField(blank=True, max_length=180, verbose_name='Адрес'),
+            field=models.SlugField(blank=True, db_index=False, max_length=180, verbose_name='Адрес'),
         ),
         migrations.AddField(
             model_name='product',
