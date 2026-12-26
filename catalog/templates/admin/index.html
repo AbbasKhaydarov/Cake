@@ -1,0 +1,11 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="admin-welcome">
+    <p class="admin-eyebrow">SHIRINLAHZA CAKE</p>
+    <h1>Управление магазином</h1>
+    <p>Выберите раздел, чтобы управлять каталогом или доступом пользователей.</p>
+</div>
+{{ block.super }}
+{% endblock %}

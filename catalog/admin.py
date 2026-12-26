@@ -3,7 +3,26 @@ from django.core.exceptions import ValidationError
 from django.forms.models import BaseInlineFormSet
 from django.utils import timezone
 
-from .models import Category, Product, ProductImage, SiteContent
+from .models import Category, Product, ProductImage
+
+
+admin.site.site_header = "Shirinlahza Cake · Панель управления"
+admin.site.site_title = "Shirinlahza Cake"
+admin.site.index_title = "Управление магазином"
+
+_get_app_list = admin.site.get_app_list
+
+
+def _shop_app_list(request, app_label=None):
+    app_list = _get_app_list(request, app_label)
+    names = {"catalog": "Товары", "auth": "Пользователи"}
+    for app in app_list:
+        if app["app_label"] in names:
+            app["name"] = names[app["app_label"]]
+    return app_list
+
+
+admin.site.get_app_list = _shop_app_list
 
 
 # Проверяет, что у публикуемого товара выбрана одна главная фотография.
@@ -97,6 +116,8 @@ class ProductAdmin(admin.ModelAdmin):
 # Настраивает создание, поиск и сортировку категорий в админке.
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
+    """Manage the product categories from the Products section."""
+
     list_display = ("name_ru", "name_uz", "sort_order", "is_active")
     list_editable = ("sort_order", "is_active")
     prepopulated_fields = {"slug": ("name_ru",)}
@@ -104,17 +125,3 @@ class CategoryAdmin(admin.ModelAdmin):
 
 
 # Даёт администратору редактировать тексты главной страницы.
-@admin.register(SiteContent)
-class SiteContentAdmin(admin.ModelAdmin):
-    fieldsets = (
-        ("Главная страница", {"fields": ("hero_title_ru", "hero_title_uz", "hero_text_ru", "hero_text_uz")}),
-        ("О кондитерской", {"fields": ("about_ru", "about_uz")}),
-    )
-
-    # Разрешает создать только одну запись с текстами сайта.
-    def has_add_permission(self, request):
-        return not SiteContent.objects.exists()
-
-    # Запрещает удалить единственную запись с текстами сайта.
-    def has_delete_permission(self, request, obj=None):
-        return False
